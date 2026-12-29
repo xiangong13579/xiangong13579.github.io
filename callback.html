@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>授权回调</title>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:40px auto;padding:0 16px}code{display:block;word-break:break-all;background:#f6f8fa;padding:16px;border-radius:8px;margin:16px 0}button{padding:10px 20px;font-size:16px;cursor:pointer}</style>
+</head>
+<body>
+<h1>授权码</h1>
+<p id="msg">正在读取 code 参数…</p>
+<code id="code"></code>
+<button id="copy" type="button">复制授权码</button>
+<p id="status"></p>
+<script>
+const params = new URLSearchParams(location.search);
+const code = params.get('code') || '';
+const error = params.get('error') || '';
+const codeEl = document.getElementById('code');
+const msgEl = document.getElementById('msg');
+const statusEl = document.getElementById('status');
+codeEl.textContent = code;
+msgEl.textContent = code ? '请复制下面的授权码（code）并粘贴回去：' : (error ? '授权出错：' + error : '网址中没有 code 参数。');
+document.getElementById('copy').addEventListener('click', async () => {
+  if (!code) { statusEl.textContent = '没有可复制的授权码。'; return; }
+  try { await navigator.clipboard.writeText(code); statusEl.textContent = '已复制到剪贴板。'; }
+  catch (e) {
+    const range = document.createRange();
+    range.selectNodeContents(codeEl);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    statusEl.textContent = '自动复制失败，已选中授权码，请手动复制。';
+  }
+});
+</script>
+</body>
+</html>
